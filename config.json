@@ -1,0 +1,19 @@
+{
+  "completionThreshold": 0.9,
+  "brushSize": 26,
+  "colors": [
+    { "id": "c1", "name": "红", "hex": "#da2f25" },
+    { "id": "c2", "name": "黄", "hex": "#f2c90f" },
+    { "id": "c3", "name": "蓝", "hex": "#0362b9" },
+    { "id": "c4", "name": "黑", "hex": "#081730" },
+    { "id": "c5", "name": "绿", "hex": "#09a449" }
+  ],
+  "patterns": [
+    {
+      "id": "p1",
+      "title": "脸谱1",
+      "lineArt": "assets/patterns/p1-line.png",
+      "mask": "assets/patterns/p1-mask.png"
+    }
+  ]
+}
