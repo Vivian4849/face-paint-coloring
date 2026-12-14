@@ -7,3 +7,4 @@ _tmp_assets
 .gh_token
 tsconfig.tsbuildinfo
 *-orig.png
+*.miora
