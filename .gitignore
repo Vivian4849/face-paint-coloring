@@ -1,0 +1,8 @@
+node_modules
+dist
+.DS_Store
+*.local
+.vscode
+_tmp_assets
+.gh_token
+tsconfig.tsbuildinfo
