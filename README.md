@@ -2,6 +2,18 @@
 
 手机端使用的静态涂色 Web 应用：上方选颜色，下方在脸谱的数字区域里用手指涂抹。纯前端、无后端，通过 GitHub Pages 发布。
 
+## 一页速查
+
+| 项目 | 值 |
+| --- | --- |
+| **唯一版本位置** | `F:\0课件-HD\素材资源\脸谱白描\脸谱涂色系统` |
+| **线上地址（手机/电脑都能开）** | https://vivian4849.github.io/face-paint-coloring/ |
+| **GitHub 仓库** | https://github.com/Vivian4849/face-paint-coloring |
+| **单文件离线版** | 项目根目录 `脸谱涂色_演示版.html`（448 KB，双击即用） |
+| **发布更新** | 双击项目根目录的 `发布到网页.bat` |
+
+> 以后所有改动都在 F 盘这个文件夹里做。C 盘原来那份已标记为废弃，不要再用。
+
 ## 它是怎么工作的（先看这个）
 
 一张脸谱有两张图叠在一起：
@@ -16,7 +28,7 @@
 ## 目录结构
 
 ```
-face-paint-coloring/
+脸谱涂色系统/
 ├── public/
 │   ├── config.json                 # 管理员维护：颜色、脸谱清单、阈值、笔刷
 │   └── assets/patterns/
@@ -29,9 +41,13 @@ face-paint-coloring/
 │   ├── types.ts
 │   └── styles.css
 ├── scripts/
+│   ├── publish.py                  # 一键发布到 GitHub（走 REST API）
+│   ├── make-standalone-demo.py     # 生成单文件离线演示版
 │   ├── generate-mask.mjs           # 从线稿二值化生成「候选」mask（fallback）
 │   └── build-demo-mask.py          # 从彩色参考图生成精确 mask（示例素材的做法）
-├── .github/workflows/deploy.yml    # 推送后自动构建并部署 Pages
+├── .github/workflows/deploy.yml    # GitHub Actions 自动构建（需 workflow 权限，暂未上传）
+├── 发布到网页.bat                  # 双击=构建并发布，最省事
+├── 脸谱涂色_演示版.html            # 单文件离线版，可直接发微信/拷到手机
 └── 验收测试清单.md
 ```
 
@@ -152,29 +168,49 @@ node scripts/generate-mask.mjs public/assets/patterns/p2-line.png public/assets/
 
 ## 部署到 GitHub Pages
 
-### 首次配置（只需一次）
+### 当前状态（已经配好了）
 
-1. 在 GitHub 新建一个仓库，例如 `face-paint-coloring`。
-2. 把本项目推送到 `main` 分支：
+- 仓库：`https://github.com/Vivian4849/face-paint-coloring`（public）
+- `main` 分支 = 源码；`gh-pages` 分支 = 构建产物
+- Pages 来源设成 **`gh-pages` 分支**，所以网页是 `https://vivian4849.github.io/face-paint-coloring/`
+- `vite.config.ts` 里是 `base: './'`，部署在仓库子路径下资源也能正常加载
 
-   ```bash
-   git init
-   git add .
-   git commit -m "initial commit"
-   git remote add origin https://github.com/<你的用户名>/face-paint-coloring.git
-   git branch -M main
-   git push -u origin main
-   ```
+### 之后每次更新：双击 `发布到网页.bat`
 
-3. 打开仓库 **Settings → Pages**，在 **Build and deployment** 里把 **Source** 设为 **GitHub Actions**。
-4. 回到 **Actions** 页，等工作流跑完。部署地址形如：
-   `https://<你的用户名>.github.io/face-paint-coloring/`
+这个批处理会做三件事：`npm run build` → 把源码推到 `main` → 把 `dist/` 推到 `gh-pages`。
+GitHub Pages 一般 **1–2 分钟**后自动生效。
 
-`vite.config.ts` 里设置了 `base: './'`，所以部署在仓库子路径下资源也能正常加载。
+想看命令行细节就自己跑：
 
-### 之后每次更新
+```bash
+python scripts/publish.py --pages -m "你这次的改动说明"
+```
 
-改完 `config.json` 或图片 → `git add` / `git commit` / `git push` → 等工作流跑完 → 刷新页面。不需要手动构建，也不需要重新设置 Pages。
+### 为什么用脚本发布，而不是 git push
+
+本机所处网络对 `github.com` 的 git 通道做了代理拦截（报 `502` / `server closed abruptly`），但 `api.github.com` 是通的。
+所以 `scripts/publish.py` 改用 **GitHub REST API（Git Data API）** 提交，效果和 `git push` 完全一致，只是走另一条路。
+如果你换到没有该限制的网络，直接用 `git push` 也可以。
+
+### token 与 `.gh_token`
+
+发布需要 token（`repo` 权限）。token 放在项目根目录的 `.gh_token` 文件里，已被 `.gitignore` 排除，不会上传到 GitHub。
+换机器或 token 过期时，重新生成一个写进这个文件即可。
+
+**注意**：GitHub 对 `.github/workflows/` 下的文件额外要求 `workflow` 权限。当前 token 只有 `repo`，所以
+`deploy.yml` 留在本地没上传，发布脚本会自动跳过它并提示。这不影响使用——
+现在的部署方式是「分支部署」，本来就不依赖 Actions。
+
+> 如果以后希望「改完 config.json 一 push 就自动构建」，需要两件事同时满足：
+> ① token 加勾 `workflow` 权限；② 把 `deploy.yml` 传到仓库（网页端拖上去或换 token 后重跑发布脚本）。
+> 那时可以把 Pages 的 Source 从 `gh-pages` 分支改成 `GitHub Actions`。
+
+### 不装 Node 也能改配置的应急办法
+
+`config.json` 是页面运行时才读取的，不在构建产物里被改写。所以如果只想**加一张脸谱或多一个颜色**，
+在 GitHub 网页端直接编辑 `gh-pages` 分支里的 `config.json`、并把图片上传到
+`gh-pages` 的 `assets/patterns/`，30 秒内就生效，完全不用本地构建。
+（代价是 `main` 和 `gh-pages` 会暂时不一致，下次跑发布脚本时会以本地为准覆盖回来。）
 
 ## 隐私与数据
 
@@ -205,6 +241,16 @@ node scripts/generate-mask.mjs public/assets/patterns/p2-line.png public/assets/
 
 **Q：可以只涂一半就下载吗？**
 可以。下载按钮始终可用，姓名必填，日期自动生成当天。下载图底部居中有「姓名 + 日期」，进度不会被清除。
+
+**Q：把「脸谱涂色_演示版.html」发到手机上，一直转圈/白屏？**
+先确认打开它的**浏览器**，而不是微信的预览窗口。微信里点开 .html 文件不会真的运行脚本，
+右上角「···」→「在浏览器中打开」，或直接改用 Safari / Chrome 打开。
+推荐做法：**手机上直接用线上地址** https://vivian4849.github.io/face-paint-coloring/ ，
+扫码/收藏即可，比传文件稳。
+
+如果一定要用离线文件，这版已经做过针对性优化：线稿从 1.65 MB 压到约 280 KB，
+整个 HTML 从 2.3 MB 降到 448 KB，并加了 12 秒加载超时提示——
+真出问题时页面会写明卡在哪一步，不会只剩白屏。
 
 **Q：手机上涂色时页面会滚动或缩放吗？**
 不会。页面禁用了用户缩放，画布区域设置了 `touch-action: none` 并阻止了指针事件的默认行为；只有顶部颜色条可横向滑动、下载表单可正常输入。
