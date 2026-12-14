@@ -7,9 +7,15 @@
     <meta name="theme-color" content="#faf7f2" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23c62828'/%3E%3C/svg%3E" />
-    <title>脸谱数字涂色</title>
-    <script type="module" crossorigin src="./assets/index-CEMr0Pea.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CYpj6621.css">
+    <!--
+      预加载首张脸谱：让图片和 JS 同时开始下载，学生一打开就能更快看到图。
+      若替换了首张脸谱的文件名，可同步修改这两行，或直接删掉（删掉不影响功能，只是稍慢）。
+    -->
+    <link rel="preload" as="image" href="./assets/patterns/p1-line.png" />
+    <link rel="preload" as="image" href="./assets/patterns/p1-mask.png" />
+    <title>脸谱数字涂色 · Face Painting by Numbers</title>
+    <script type="module" crossorigin src="./assets/index-B1GgO2B-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BV_k15O5.css">
   </head>
   <body>
     <div id="root"></div>
