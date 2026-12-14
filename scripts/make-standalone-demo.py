@@ -59,15 +59,19 @@ HTML = r'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
-<title>脸谱数字涂色 · 演示版</title>
+<title>脸谱数字涂色 · Face Painting by Numbers</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23c62828'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#faf7f2;color:#222}
 .app{display:flex;flex-direction:column;height:100%;height:-webkit-fill-available;height:100dvh;padding-top:env(safe-area-inset-top)}
-.topbar{flex:0 0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:10px 14px 6px}
-.brand{font-size:17px;font-weight:700}.brand small{font-size:11px;font-weight:400;color:#999;margin-left:6px}
-.meta{font-size:13px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar{flex:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 14px 4px}
+.brand{font-size:16px;font-weight:700;line-height:1.15}.brand small{font-size:11px;font-weight:400;color:#999;margin-left:6px}
+.meta{font-size:12px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;line-height:1.3}
+.meta .en{display:block;font-size:10.5px;color:#8d8d8d}
+/* 中英双语：中文一行，英文小一号一行 */
+.bi{display:inline-flex;flex-direction:column;line-height:1.18;align-items:center}
+.bi .en{font-size:.68em;font-weight:500;opacity:.65;letter-spacing:.01em}
 .colorbar{flex:0 0 auto;display:flex;gap:10px;overflow-x:auto;touch-action:pan-x;padding:8px 14px 10px;scrollbar-width:none}
 .colorbar::-webkit-scrollbar{display:none}
 .swatch{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.25);cursor:pointer;outline:3px solid transparent;outline-offset:1px;padding:0}
@@ -79,11 +83,12 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-b
 .overlay-box{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(250,247,242,.96);text-align:center;color:#888;font-size:14px;line-height:1.7}
 .overlay-box.error-box{color:#b71c1c;background:#ffebee;border:1px solid #ffcdd2;font-size:13px;text-align:left;display:block;padding:18px}
 .overlay-box.error-box b{display:block;margin-bottom:8px;font-size:14px}
-.congrats{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(46,125,50,.92);color:#fff;padding:7px 14px;border-radius:20px;font-size:13px;white-space:nowrap;pointer-events:none}
+.congrats{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(46,125,50,.92);color:#fff;padding:6px 14px;border-radius:20px;font-size:13px;text-align:center;line-height:1.2;pointer-events:none}
+.congrats .en{opacity:.85}
 .brush-row{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:4px 16px 6px;font-size:13px;color:#666}
 .brush-row input{flex:1;accent-color:#c62828;touch-action:auto}
 .toolbar{flex:0 0 auto;display:flex;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #e8e2d9;background:#fffdf9}
-.toolbar button,.modal-actions button{flex:1;min-height:48px;border:1px solid #d8d2c8;border-radius:10px;background:#fff;color:#222;font-size:15px;font-family:inherit;cursor:pointer;padding:0 4px}
+.toolbar button,.modal-actions button{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;flex-direction:column;border:1px solid #d8d2c8;border-radius:10px;background:#fff;color:#222;font-size:15px;font-family:inherit;line-height:1.15;cursor:pointer;padding:5px 2px}
 .toolbar button:disabled{opacity:.45}
 .toolbar button.primary,.modal-actions button.primary{background:#c62828;border-color:#c62828;color:#fff;font-weight:600}
 .mask{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.45);touch-action:none}
@@ -99,21 +104,21 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-b
 </head>
 <body>
 <div class="app">
-  <header class="topbar"><div class="brand">脸谱数字涂色 <small>演示版 · 图1</small></div><div class="meta" id="meta">脸谱1 · 完成 0/5 · 0%</div></header>
+  <header class="topbar"><div class="brand">脸谱数字涂色<small>演示版 Demo</small><span style="display:block;font-size:11px;font-weight:500;color:#8d8d8d;letter-spacing:.2px">Face Painting by Numbers</span></div><div class="meta" id="meta">脸谱1 · 完成 0/5 区 · 0%<span class="en">Pattern 1 · 0/5 regions · 0%</span></div></header>
   <div class="colorbar" id="colorbar"></div>
   <div class="stage" id="stage">
     <div class="canvas-stack" id="stack">
       <canvas id="paint" class="paint-canvas"></canvas>
       <canvas id="line" class="line-canvas"></canvas>
     </div>
-    <div class="overlay-box" id="loading">正在加载脸谱…</div>
-    <div class="congrats" id="congrats" style="display:none">全部完成！可以下载啦</div>
+    <div class="overlay-box" id="loading"><span class="bi">正在加载脸谱…<span class="en">Loading pattern…</span></span></div>
+    <div class="congrats" id="congrats" style="display:none"><span class="bi">全部完成！可以下载啦<span class="en">All done — you can download</span></span></div>
   </div>
-  <div class="brush-row"><span>笔刷</span><input type="range" id="brush" min="10" max="64" value="26"></div>
+  <div class="brush-row"><span>笔刷 Brush</span><input type="range" id="brush" min="10" max="64" value="26"></div>
   <footer class="toolbar">
-    <button id="prev">上一张</button><button id="next">下一张</button>
-    <button id="undo">撤销</button><button id="reset">重置</button>
-    <button id="download" class="primary">下载</button>
+    <button id="prev"><span class="bi">上一张<span class="en">Prev</span></span></button><button id="next"><span class="bi">下一张<span class="en">Next</span></span></button>
+    <button id="undo"><span class="bi">撤销<span class="en">Undo</span></span></button><button id="reset"><span class="bi">重置<span class="en">Reset</span></span></button>
+    <button id="download" class="primary"><span class="bi">下载<span class="en">Download</span></span></button>
   </footer>
 </div>
 <div id="modalRoot"></div><div id="toastRoot"></div>
@@ -121,12 +126,12 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-b
 var CONFIG={
   completionThreshold:0.9,
   colors:[
-    {id:'c1',name:'红',hex:'#da2f25'},{id:'c2',name:'黄',hex:'#f2c90f'},
-    {id:'c3',name:'蓝',hex:'#0362b9'},{id:'c4',name:'黑',hex:'#081730'},
-    {id:'c5',name:'绿',hex:'#09a449'}
+    {id:'c4',name:'黑',nameEn:'Black',hex:'#081730'},{id:'c3',name:'蓝',nameEn:'Blue',hex:'#0362b9'},
+    {id:'c2',name:'黄',nameEn:'Yellow',hex:'#f2c90f'},{id:'c5',name:'绿',nameEn:'Green',hex:'#09a449'},
+    {id:'c1',name:'红',nameEn:'Red',hex:'#da2f25'}
   ],
   patterns:[{
-    id:'p1',title:'脸谱1',
+    id:'p1',title:'脸谱1',titleEn:'Pattern 1',
     lineArt:'__LINE_B64__',
     mask:'__MASK_B64__'
   }]
@@ -142,10 +147,11 @@ function fail(title,detail){
   var box=$('loading');
   box.className='overlay-box error-box';
   box.innerHTML='<b>'+title+'</b>'+(detail?String(detail).replace(/</g,'&lt;'):'')+
-    '<br><br>请改用手机自带浏览器（Safari / Chrome）打开；<br>若通过微信打开出现空白，请点右上角「···」→「在浏览器中打开」。';
+    '<br><br>请改用手机自带浏览器（Safari / Chrome）打开；<br>若通过微信打开出现空白，请点右上角「···」→「在浏览器中打开」。'+
+    '<br><br>Please open this file in Safari or Chrome. If you opened it inside WeChat, tap the “···” menu and choose “Open in browser”.';
 }
-window.onerror=function(msg,src,line,col,err){fail('运行出错',(err&&err.message)||msg);return false};
-window.onunhandledrejection=function(e){fail('运行出错',(e.reason&&e.reason.message)||e.reason)};
+window.onerror=function(msg,src,line,col,err){fail('运行出错 / Error',(err&&err.message)||msg);return false};
+window.onunhandledrejection=function(e){fail('运行出错 / Error',(e.reason&&e.reason.message)||e.reason)};
 
 function hexRgb(h){var n=parseInt(h.replace('#',''),16);return [(n>>16)&255,(n>>8)&255,n&255]}
 function loadImg(src){
@@ -177,7 +183,7 @@ function parseMask(img){
     if(id===undefined){id=n++;ids[v]=id;totals.push(0)}
     map[i]=id;totals[id]++;
   }
-  if(n<3)throw new Error('mask 里只识别到 '+(n-1)+' 个区域，素材可能不对');
+  if(n<3)throw new Error('mask 里只识别到 '+(n-1)+' 个区域，素材可能不对。 Only '+(n-1)+' region(s) found in mask.');
   c.width=0;c.height=0;
   return {w:w,h:h,map:map,totals:totals};
 }
@@ -219,28 +225,28 @@ function save(){
   }
 }
 function scheduleSave(){if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(function(){saveTimer=null;save()},1200)}
-function refresh(){if(!painter)return;coverage=painter.coverage(CONFIG.completionThreshold);$('meta').textContent='脸谱1 · 完成 '+coverage.done+'/'+coverage.total+' · '+coverage.percent+'%';$('congrats').style.display=(coverage.total>0&&coverage.done===coverage.total)?'block':'none'}
+function refresh(){if(!painter)return;coverage=painter.coverage(CONFIG.completionThreshold);var p=CONFIG.patterns[0];$('meta').innerHTML=p.title+' · 完成 '+coverage.done+'/'+coverage.total+' 区 · '+coverage.percent+'%<span class="en">'+(p.titleEn||p.title)+' · '+coverage.done+'/'+coverage.total+' regions · '+coverage.percent+'%</span>';$('congrats').style.display=(coverage.total>0&&coverage.done===coverage.total)?'block':'none'}
 function applyDirty(d){if(!d||!painter)return;var ctx=paintC.getContext('2d'),w=d.x1-d.x0+1,h=d.y1-d.y0+1;if(w>0&&h>0)ctx.putImageData(painter.img,0,0,d.x0,d.y0,w,h)}
 function point(e){var r=paintC.getBoundingClientRect();return {x:(e.clientX-r.left)*paintC.width/r.width,y:(e.clientY-r.top)*paintC.height/r.height}}
 function resize(){var s=Math.floor(Math.min(stage.clientWidth,stage.clientHeight));if(s<40)return;stack.style.width=s+'px';stack.style.height=s+'px'}
 
 function loadPattern(){
   ready=false;
-  $('loading').style.display='flex';$('loading').className='overlay-box';$('loading').textContent='正在加载脸谱…';
+  $('loading').style.display='flex';$('loading').className='overlay-box';$('loading').innerHTML='<span class="bi">正在加载脸谱…<span class="en">Loading pattern…</span></span>';
   save();
   /* 超时兜底：12 秒还没准备好就明说卡在哪一步 */
   if(watchdog)clearTimeout(watchdog);
-  watchdog=setTimeout(function(){fail('加载超时（12 秒）','脸谱素材没能解码完成。')},12000);
+  watchdog=setTimeout(function(){fail('加载超时（12 秒）/ Loading timeout (12s)','脸谱素材没能解码完成。 Image could not be decoded.')},12000);
   var p=CONFIG.patterns[0];
-  var stage_='解码素材';
+  var stage_='解码素材 Decoding';
   Promise.all([loadImg(p.lineArt),loadImg(p.mask)]).then(function(arr){
     lineImg=arr[0];
-    stage_='解析区域';
+    stage_='解析区域 Parsing mask';
     var mask=parseMask(arr[1]);
     painter=new Painter(mask);
     paintC.width=mask.w;paintC.height=mask.h;lineC.width=mask.w;lineC.height=mask.h;
     var old=null;try{old=localStorage.getItem(saveKey())}catch(e){}
-    stage_='恢复进度';
+    stage_='恢复进度 Restoring';
     return (old?painter.restore(old):Promise.resolve()).then(function(){
       paintC.getContext('2d').putImageData(painter.img,0,0);
       lineC.getContext('2d').drawImage(lineImg,0,0,mask.w,mask.h);
@@ -251,12 +257,12 @@ function loadPattern(){
     });
   }).catch(function(e){
     if(watchdog){clearTimeout(watchdog);watchdog=null}
-    fail('加载失败（'+stage_+'）',(e&&e.message)||e);
+    fail('加载失败 / Failed to load（'+stage_+'）',(e&&e.message)||e);
   });
 }
 
 /* ---------- 颜色条 ---------- */
-$('colorbar').innerHTML=CONFIG.colors.map(function(c,i){return '<button class="swatch'+(i===0?' active':'')+'" data-i="'+i+'" style="background:'+c.hex+'" aria-label="'+c.name+'"></button>'}).join('');
+$('colorbar').innerHTML=CONFIG.colors.map(function(c,i){return '<button class="swatch'+(i===0?' active':'')+'" data-i="'+i+'" style="background:'+c.hex+'" aria-label="'+c.name+(c.nameEn?' '+c.nameEn:'')+'"></button>'}).join('');
 $('colorbar').addEventListener('click',function(e){var b=e.target.closest('.swatch');if(!b)return;sel=Number(b.dataset.i);Array.prototype.forEach.call(this.children,function(x,i){x.className='swatch'+(i===sel?' active':'')})});
 $('brush').addEventListener('input',function(e){brush=Number(e.target.value)});
 
@@ -308,19 +314,19 @@ document.addEventListener('gesturestart',function(e){e.preventDefault()},{passiv
 document.addEventListener('touchmove',function(e){if(e.target.closest&&e.target.closest('.modal'))return;e.preventDefault()},{passive:false});
 
 $('undo').onclick=function(){if(!painter||!undoStack.length)return;painter.undo(undoStack.pop());paintC.getContext('2d').putImageData(painter.img,0,0);refresh();save()};
-$('reset').onclick=function(){if(!painter||!window.confirm('确定清空当前图的涂色吗？'))return;painter.clear();undoStack=[];paintC.getContext('2d').clearRect(0,0,painter.w,painter.h);try{localStorage.removeItem(saveKey())}catch(e){}refresh();toast('已清空当前图')};
-$('prev').onclick=function(){toast('演示版只放入了图 1，正式版可在 config.json 增删脸谱')};
-$('next').onclick=function(){toast('演示版只放入了图 1，正式版可在 config.json 增删脸谱')};
+$('reset').onclick=function(){if(!painter||!window.confirm('确定清空当前图的涂色吗？\nClear all painting? This cannot be undone.'))return;painter.clear();undoStack=[];paintC.getContext('2d').clearRect(0,0,painter.w,painter.h);try{localStorage.removeItem(saveKey())}catch(e){}refresh();toast('已清空当前图 / Cleared')};
+$('prev').onclick=function(){toast('演示版只放入了图 1 / Demo has only Pattern 1')};
+$('next').onclick=function(){toast('演示版只放入了图 1 / Demo has only Pattern 1')};
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 
 $('download').onclick=function(){
-  if(!ready){toast('还没加载完，稍等一下');return}
-  $('modalRoot').innerHTML='<div class="mask"><div class="modal"><h2>下载涂色图</h2>'+
-    '<label class="field"><span>姓名 <em>必填</em></span><input id="dname" placeholder="请输入姓名"></label>'+
-    '<label class="field"><span>日期</span><input id="ddate" class="readonly" value="'+today()+'" readonly></label>'+
-    '<div id="derr" class="err" style="display:none">请先填写姓名</div>'+
-    '<p class="hint">部分区域未完成也可以下载，进度会保留在本机。</p>'+
-    '<div class="modal-actions"><button id="dcancel">取消</button><button id="dgo" class="primary">下载 PNG</button></div></div></div>';
+  if(!ready){toast('还没加载完，稍等一下 / Not ready yet');return}
+  $('modalRoot').innerHTML='<div class="mask"><div class="modal"><h2><span class="bi" style="align-items:flex-start">下载涂色图<span class="en">Download your painting</span></span></h2>'+
+    '<label class="field"><span>姓名 Name <em>必填 Required</em></span><input id="dname" placeholder="请输入姓名 / Enter your name"></label>'+
+    '<label class="field"><span>日期 Date</span><input id="ddate" class="readonly" value="'+today()+'" readonly></label>'+
+    '<div id="derr" class="err" style="display:none">请先填写姓名 / Please enter your name</div>'+
+    '<p class="hint">部分区域未完成也可以下载，进度会保留在本机。<br>You can download even if some areas are unfinished.</p>'+
+    '<div class="modal-actions"><button id="dcancel"><span class="bi">取消<span class="en">Cancel</span></span></button><button id="dgo" class="primary"><span class="bi">下载 PNG<span class="en">Download PNG</span></span></button></div></div></div>';
   $('dname').addEventListener('input',function(){$('derr').style.display='none'});
   $('dcancel').onclick=function(){$('modalRoot').innerHTML=''};
   $('dgo').onclick=function(){var name=$('dname').value.trim();if(!name){$('derr').style.display='block';$('dname').focus();return}doDownload(name)};
@@ -337,12 +343,12 @@ function doDownload(name){
   ctx.font='600 '+fs+'px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=Math.max(3,fs*0.16);ctx.strokeStyle='#fff';
   var ty=H+footer/2;ctx.strokeText(label,W/2,ty);ctx.fillStyle='#1a1a1a';ctx.fillText(label,W/2,ty);
   out.toBlob(function(blob){
-    if(!blob){toast('导出失败，请用电脑下载');return}
+    if(!blob){toast('导出失败，请用电脑下载 / Export failed');return}
     var u=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=u;a.download='脸谱涂色_'+name.replace(/[\\/:*?"<>|]/g,'_')+'_'+date+'.png';
     a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(u)},4000);
-    $('modalRoot').innerHTML='';toast('已下载，进度保留');
+    $('modalRoot').innerHTML='';toast('已下载，进度保留 / Downloaded');
   },'image/png');
 }
 window.addEventListener('resize',function(){resize()});

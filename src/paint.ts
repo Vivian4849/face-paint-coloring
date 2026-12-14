@@ -3,8 +3,8 @@ import type { Coverage } from './types'
 export interface MaskInfo {
   width: number
   height: number
-  /** 每个像素所属区域：0 = 不可涂（背景/线条/眼白），1..N = 区域编号 */
-  regionMap: Uint16Array
+  /** 每个像素所属区域：0 = 不可涂（背景/线条/眼白），1..N = 区域编号（上限 254） */
+  regionMap: Uint8Array
   /** totals[regionId] = 该区域总像素数，totals[0] 未使用 */
   totals: number[]
 }
@@ -20,8 +20,15 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.decoding = 'async'
-    img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error(`图片加载失败：${src}`))
+    img.onload = () => {
+      // decode() 让解码也在 Promise 内完成，避免首次 drawImage 时卡住一帧（iOS 尤其明显）
+      img.decode().then(
+        () => resolve(img),
+        () => resolve(img),
+      )
+    }
+    // 中英双语：错误信息会直接显示在页面上
+    img.onerror = () => reject(new Error(`图片加载失败 Image failed to load: ${src}`))
     img.src = src
   })
 }
@@ -38,16 +45,17 @@ export function parseMask(img: HTMLImageElement): MaskInfo {
   canvas.width = width
   canvas.height = height
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
-  if (!ctx) throw new Error('无法创建 mask 解析画布')
+  if (!ctx) throw new Error('无法创建 mask 解析画布 Cannot create canvas for mask')
   ctx.drawImage(img, 0, 0)
   const data = ctx.getImageData(0, 0, width, height).data
 
-  const regionMap = new Uint16Array(width * height)
+  // 用 Uint8Array 存区域号：内存减半，手机上百张 mask 也不吃内存（区域数上限 254）
+  const regionMap = new Uint8Array(width * height)
   const totals: number[] = [0]
   const colorToId = new Map<number, number>()
+  const MAX_REGIONS = 254
 
-  for (let i = 0; i < width * height; i++) {
-    const p = i * 4
+  for (let i = 0, p = 0; i < width * height; i++, p += 4) {
     if (data[p + 3] < 128) continue
     const r = data[p]
     const g = data[p + 1]
@@ -56,6 +64,9 @@ export function parseMask(img: HTMLImageElement): MaskInfo {
     if (key === 0) continue
     let id = colorToId.get(key)
     if (id === undefined) {
+      if (totals.length > MAX_REGIONS) {
+        throw new Error(`mask 区域数超过 ${MAX_REGIONS}，请减少数字区域或拆成多张脸谱 Too many regions in mask`)
+      }
       id = totals.length
       colorToId.set(key, id)
       totals.push(0)
@@ -79,7 +90,7 @@ export function hexToRgb(hex: string): [number, number, number] {
 export class Painter {
   readonly width: number
   readonly height: number
-  readonly regionMap: Uint16Array
+  readonly regionMap: Uint8Array
   readonly totals: number[]
   readonly imageData: ImageData
   readonly painted: number[]
